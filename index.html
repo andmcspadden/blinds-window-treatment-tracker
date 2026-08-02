@@ -1,0 +1,545 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>Window Tracker</title><link rel="preconnect" href="https://fonts.googleapis.com"/><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{--teal:#0d9488;--teal2:#0f766e;--bg:#f1f5f9;--card:#fff;--b:#e2e8f0;--b2:#cbd5e1;--t:#0f172a;--t2:#334155;--mut:#64748b;--mut2:#94a3b8;--sl50:#f8fafc;--red:#ef4444;--redbg:#fef2f2;--sh:0 1px 3px rgba(0,0,0,.10)}
+*{box-sizing:border-box}html,body{height:100%}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--t2)}
+.header{position:sticky;top:0;z-index:50;background:var(--card);border-bottom:1px solid var(--b)}
+.hi{max-width:1200px;margin:0 auto;padding:12px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:900;color:var(--t);letter-spacing:-.02em}
+.brand svg{width:22px;height:22px}
+.ha{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.badge{background:var(--teal);color:#fff;border-radius:999px;padding:8px 12px;font-weight:800;font-size:13px}
+.btn{border:0;border-radius:12px;padding:10px 12px;font-weight:800;cursor:pointer;transition:all .15s;min-height:44px;display:inline-flex;align-items:center;gap:8px;user-select:none}
+.btn:disabled{cursor:not-allowed;opacity:.55}
+.btnp{background:var(--teal);color:#fff}.btnp:hover:not(:disabled){background:var(--teal2)}
+.btng{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.28)}.btng:hover:not(:disabled){background:rgba(255,255,255,.26)}
+.btnd{border:1px solid #fecaca;background:#fff;color:var(--red)}.btnd:hover{background:var(--redbg)}
+.btns{border:1px solid var(--b);background:#fff;color:var(--t2)}.btns:hover{background:var(--sl50)}
+.wrap{max-width:1200px;margin:0 auto;padding:16px}
+.grid{display:grid;grid-template-columns:1fr;gap:16px}@media(min-width:980px){.grid{grid-template-columns:460px 1fr}}
+.card{background:var(--card);border:1px solid var(--b);border-radius:16px;box-shadow:var(--sh);overflow:hidden}
+.ch{padding:16px;border-bottom:1px solid var(--b);background:linear-gradient(135deg,var(--teal),var(--teal2));color:#fff}
+.ch h2{margin:0 0 10px;font-size:14px;font-weight:900;opacity:.95}
+.cb{padding:16px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.in{width:100%;border:1px solid var(--b2);border-radius:12px;padding:12px;font-size:16px;outline:none;min-height:44px;background:#fff}
+.in:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(13,148,136,.15)}
+.inw{flex:1;min-width:220px;border:2px solid rgba(255,255,255,.85)}
+.inw:focus{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.hint{font-size:12px;color:var(--mut);margin-top:10px;line-height:1.4}
+.kbd{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;background:var(--b);border-radius:6px;padding:1px 6px;font-weight:900;color:var(--t2)}
+.sub{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:0 0 10px}
+.sub h3{margin:0;font-size:14px;color:var(--t2);font-weight:900;letter-spacing:-.01em}
+.mini{font-size:12px;color:var(--mut);font-weight:700}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pill{border:1px solid var(--b);background:var(--bg);color:var(--t2);padding:8px 12px;border-radius:999px;font-weight:900;font-size:13px;cursor:pointer;min-height:36px;transition:all .15s}
+.pill:hover{background:var(--b)}.pill.sel{background:var(--teal);border-color:var(--teal);color:#fff}
+.pill.custom{background:#fff;border-style:dashed}
+.form{display:grid;grid-template-columns:1fr;gap:12px}
+.dim{border:1px solid var(--b);border-radius:14px;padding:12px;background:var(--sl50)}
+.dimtop{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.dimlbl{font-weight:900;color:var(--t)}
+.dimval{font-weight:900;color:var(--mut)}
+.dimrow{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:520px){.dimrow{grid-template-columns:1fr 170px}}
+.tape{margin-top:10px;padding:10px;border:1px solid var(--b);border-radius:12px;background:#fff}
+.tapegrid{display:grid;grid-template-columns:repeat(16,1fr);gap:0}
+.tick{height:40px;border-left:1px solid var(--b);position:relative;cursor:pointer}
+.tick:first-child{border-left:0}
+.tick::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:8px;width:2px;height:14px;background:var(--mut2);border-radius:2px}
+.tick.q::after{height:18px;background:var(--mut)}
+.tick.h::after{height:22px;background:var(--t2)}
+.tick.sel{background:rgba(13,148,136,.10)}
+.tick.sel::after{background:var(--teal)}
+.taplbl{display:flex;justify-content:space-between;gap:10px;margin-top:8px;color:var(--mut);font-weight:800;font-size:12px}
+.actrow{display:grid;grid-template-columns:1fr;gap:10px}
+@media(min-width:520px){.actrow{grid-template-columns:1fr 1fr auto}}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--sl50);border:1px solid var(--b);border-radius:12px;padding:10px 12px}
+.tag{font-size:12px;font-weight:900;color:var(--t2);background:var(--b);padding:2px 8px;border-radius:8px}
+.size{font-weight:1000;color:var(--t);letter-spacing:-.01em}
+.acts{display:flex;gap:6px;align-items:center}
+.iconbtn{border:1px solid var(--b);background:#fff;color:var(--t2);font-weight:1000;cursor:pointer;border-radius:10px;min-height:44px;min-width:44px;display:inline-flex;align-items:center;justify-content:center;transition:all .15s}
+.iconbtn:hover{background:var(--sl50)}
+.iconbtn.d{border-color:#fecaca;color:var(--red)}
+.iconbtn.d:hover{background:var(--redbg)}
+.banner{border:1px solid rgba(13,148,136,.35);background:rgba(13,148,136,.08);color:var(--t2);border-radius:12px;padding:10px 12px;font-weight:900;font-size:13px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.banner small{font-weight:800;color:var(--mut)}
+.st{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--b);background:var(--sl50)}
+.st h2{margin:0;font-size:15px;font-weight:1000;color:var(--t)}
+.count{font-size:12px;font-weight:1000;color:var(--t2);background:var(--b);padding:4px 10px;border-radius:999px}
+.empty{padding:26px 16px;text-align:center;color:var(--mut)}.empty h3{margin:0 0 6px;color:var(--t2);font-weight:1000}.empty p{margin:0;font-size:13px}
+summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}summary::-webkit-details-marker{display:none}
+.rn{font-weight:1000;color:var(--t)}
+.rmeta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+</style></head><body>
+<header class="header"><div class="hi"><div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg><div>Window Tracker</div></div><div class="ha"><div id="totalBadge" class="badge">0 windows</div><button id="exportBtn" class="btn btnp" disabled><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 10v6m0 0l-3-3m3 3l3-3"/><path d="M20 21H7a2 2 0 01-2-2V5a2 2 0 012-2h6l5 5v11a2 2 0 01-2 2z"/></svg>Export CSV</button></div></div></header>
+<main class="wrap"><div class="grid">
+<section class="card" aria-label="Current room"><div class="ch"><h2>Current Room</h2><div class="row"><input id="roomName" class="in inw" type="text" placeholder="Type a room name" list="roomSuggestions" autocomplete="off"/><button id="startRoomBtn" class="btn btng" type="button">Start Room</button><datalist id="roomSuggestions"></datalist></div><div class="row" style="margin-top:10px"><button id="closeRoomBtn" class="btn btng" disabled>Close Room</button><button id="clearRoomBtn" class="btn btng" disabled>Clear Room</button></div></div>
+<div id="quickAdd" class="cb" style="display:none">
+  <div id="editBanner" class="banner" style="display:none">
+    <div>
+      Editing window <small id="editBannerMeta"></small>
+    </div>
+    <button id="cancelEditBtn" class="btn btns" type="button">Cancel</button>
+  </div>
+
+  <div class="sub" style="margin-top:10px"><h3 id="addHeader">Add Windows</h3><div class="mini"><span id="roomWinCount">0</span> in this room</div></div>
+  <div id="pills" class="pills" aria-label="Common window sizes"></div>
+
+  <div class="form" aria-label="Window measurement form">
+    <div class="dim" aria-label="Width">
+      <div class="dimtop"><div class="dimlbl">Width (in)</div><div class="dimval" id="wDisp">—</div></div>
+      <div class="dimrow"><input id="wWhole" class="in" type="number" inputmode="numeric" min="0" placeholder="Whole inches"/><select id="wFrac" class="in"><option value="0">0</option><option value="1">1/16</option><option value="2">1/8</option><option value="3">3/16</option><option value="4">1/4</option><option value="5">5/16</option><option value="6">3/8</option><option value="7">7/16</option><option value="8">1/2</option><option value="9">9/16</option><option value="10">5/8</option><option value="11">11/16</option><option value="12">3/4</option><option value="13">13/16</option><option value="14">7/8</option><option value="15">15/16</option></select></div>
+      <div class="tape" aria-label="Width tape 1/16"><div id="wTape" class="tapegrid"></div><div class="taplbl"><span>0</span><span>1/2</span><span>1</span></div></div>
+    </div>
+
+    <div class="dim" aria-label="Height">
+      <div class="dimtop"><div class="dimlbl">Height (in)</div><div class="dimval" id="hDisp">—</div></div>
+      <div class="dimrow"><input id="hWhole" class="in" type="number" inputmode="numeric" min="0" placeholder="Whole inches"/><select id="hFrac" class="in"><option value="0">0</option><option value="1">1/16</option><option value="2">1/8</option><option value="3">3/16</option><option value="4">1/4</option><option value="5">5/16</option><option value="6">3/8</option><option value="7">7/16</option><option value="8">1/2</option><option value="9">9/16</option><option value="10">5/8</option><option value="11">11/16</option><option value="12">3/4</option><option value="13">13/16</option><option value="14">7/8</option><option value="15">15/16</option></select></div>
+      <div class="tape" aria-label="Height tape 1/16"><div id="hTape" class="tapegrid"></div><div class="taplbl"><span>0</span><span>1/2</span><span>1</span></div></div>
+    </div>
+
+    <div class="actrow">
+      <select id="dir" class="in"><option value="">Direction</option><option value="N">N</option><option value="NE">NE</option><option value="E">E</option><option value="SE">SE</option><option value="S">S</option><option value="SW">SW</option><option value="W">W</option><option value="NW">NW</option></select>
+      <div class="row" style="gap:10px"><label class="mini" style="display:flex;align-items:center;gap:8px"><input id="keepDir" type="checkbox"/>Keep direction</label><label class="mini" style="display:flex;align-items:center;gap:8px"><input id="keepH" type="checkbox"/>Keep height</label></div>
+      <button id="addBtn" class="btn btnp" type="button">Add Window</button>
+    </div>
+  </div>
+
+  <div id="currentList" class="list" aria-label="Windows in current room"></div>
+  <div class="hint">Tip: presets fill whole inches (0/16). Tap the tape for the nearest 1/16. Edit any window in-place using the pencil icon.</div>
+</div>
+<div id="startHint" class="cb"><div class="empty"><h3>Start a room</h3><p>Type a room name above and click Start Room (or press <span class="kbd">Enter</span>).</p></div></div>
+</section>
+
+<section class="card" aria-label="Completed rooms"><div class="st"><h2>Completed Rooms</h2><div class="count"><span id="roomCount">0</span></div></div><div id="rooms"></div><div id="emptyRooms" class="empty" style="display:none"><h3>No rooms yet</h3><p>Close a room to save it here.</p></div></section>
+</div></main>
+
+<script>
+const PRESETS=['24x24','24x36','30x36','30x40','36x36','36x48','36x60','48x48','48x60','48x72','60x60','60x72','72x72'];
+const LS_ROOMS='wt_rooms_v3',LS_NAMES='wt_roomnames_v3';
+const $=s=>document.querySelector(s);
+const elRoomName=$('#roomName'),elStartRoomBtn=$('#startRoomBtn'),elRoomSuggestions=$('#roomSuggestions');
+const elQuickAdd=$('#quickAdd'),elStartHint=$('#startHint'),elAddHeader=$('#addHeader'),elRoomWinCount=$('#roomWinCount');
+const elPills=$('#pills'),elDir=$('#dir'),elAddBtn=$('#addBtn'),elCloseRoomBtn=$('#closeRoomBtn'),elClearRoomBtn=$('#clearRoomBtn');
+const elCurrentList=$('#currentList'),elRooms=$('#rooms'),elEmptyRooms=$('#emptyRooms'),elRoomCount=$('#roomCount');
+const elTotalBadge=$('#totalBadge'),elExportBtn=$('#exportBtn');
+const elWWhole=$('#wWhole'),elWFrac=$('#wFrac'),elHWhole=$('#hWhole'),elHFrac=$('#hFrac');
+const elWTape=$('#wTape'),elHTape=$('#hTape'),elWDisp=$('#wDisp'),elHDisp=$('#hDisp');
+const elKeepDir=$('#keepDir'),elKeepH=$('#keepH');
+const elEditBanner=$('#editBanner'),elEditBannerMeta=$('#editBannerMeta'),elCancelEditBtn=$('#cancelEditBtn');
+
+function storageAvailable(){try{const k='__wt__';localStorage.setItem(k,'1');localStorage.removeItem(k);return true}catch{return false}}
+const HAS_STORAGE=storageAvailable();
+const safeJson=(v,f)=>{try{return v?JSON.parse(v):f}catch{return f}};
+let completedRooms=HAS_STORAGE?safeJson(localStorage.getItem(LS_ROOMS),[]):[];
+let usedRoomNames=HAS_STORAGE?safeJson(localStorage.getItem(LS_NAMES),[]):[];
+let currentRoomName='',currentWindows=[];
+
+// editState: null | { scope:'current', index:number } | { scope:'completed', roomIndex:number, windowId:string }
+let editState=null;
+
+function persist(){if(!HAS_STORAGE)return;localStorage.setItem(LS_ROOMS,JSON.stringify(completedRooms));localStorage.setItem(LS_NAMES,JSON.stringify(usedRoomNames));}
+function esc(s){return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');}
+function id(){return Math.random().toString(16).slice(2)+'-'+Date.now().toString(16)}
+
+function gcd(a,b){while(b){[a,b]=[b,a%b]}return a}
+function fracLabel(n){if(!n)return '0';const d=16;const g=gcd(n,d);return (n/g)+'/'+(d/g)}
+function fmtDim(whole,fracN){const w=Number(whole||0);const n=Number(fracN||0);if(!w && !n) return ''; if(!n) return String(w); if(!w) return fracLabel(n); return w+' '+fracLabel(n);}
+function fmtSizeFromValues(wWhole,wFrac,hWhole,hFrac){
+  const w=fmtDim(wWhole,wFrac);const h=fmtDim(hWhole,hFrac);if(!w||!h) return '';return w+' x '+h;
+}
+function fmtSize(){return fmtSizeFromValues(elWWhole.value,elWFrac.value,elHWhole.value,elHFrac.value)}
+
+function renderSuggestions(){elRoomSuggestions.innerHTML='';usedRoomNames.slice(0,50).forEach(n=>{const o=document.createElement('option');o.value=n;elRoomSuggestions.appendChild(o);});}
+
+function renderPills(){
+  elPills.innerHTML='';
+  const make=(label)=>{const b=document.createElement('button');b.type='button';b.className='pill';b.textContent=label;b.addEventListener('click',()=>applyPreset(label));return b};
+  PRESETS.forEach(s=>elPills.appendChild(make(s)));
+  const c=document.createElement('button');c.type='button';c.className='pill custom';c.textContent='Custom';c.addEventListener('click',()=>{elWWhole.focus();});
+  elPills.appendChild(c);
+}
+
+function renderTape(elTape,which){
+  elTape.innerHTML='';
+  for(let i=0;i<16;i++){
+    const d=document.createElement('div');
+    d.className='tick'+(i===8?' h':(i===4||i===12?' q':(i===2||i===6||i===10||i===14?' q':'')));
+    d.dataset.n=String(i);
+    d.addEventListener('click',()=>setFrac(which,i));
+    elTape.appendChild(d);
+  }
+}
+
+function setFrac(which,n){
+  const sel=String(n);
+  if(which==='w'){elWFrac.value=sel;highlightTape(elWTape,n);}else{elHFrac.value=sel;highlightTape(elHTape,n);}updateDisp();
+}
+function highlightTape(elTape,n){[...elTape.children].forEach((c)=>c.classList.toggle('sel',Number(c.dataset.n)===n));}
+
+function updateDisp(){
+  const w=fmtDim(elWWhole.value,elWFrac.value); const h=fmtDim(elHWhole.value,elHFrac.value);
+  elWDisp.textContent=w||'—'; elHDisp.textContent=h||'—';
+  highlightTape(elWTape,Number(elWFrac.value||0));
+  highlightTape(elHTape,Number(elHFrac.value||0));
+}
+
+function showEditBanner(metaText){
+  elEditBannerMeta.textContent = metaText ? `(${metaText})` : '';
+  elEditBanner.style.display = 'flex';
+  elAddBtn.textContent = 'Update Window';
+}
+function hideEditBanner(){
+  elEditBanner.style.display = 'none';
+  elEditBannerMeta.textContent = '';
+  elAddBtn.textContent = 'Add Window';
+}
+
+function loadWindowIntoForm(win){
+  // ES5-safe access (no optional chaining / nullish coalescing)
+  function pick(){
+    for (var i = 0; i < arguments.length; i++) {
+      var v = arguments[i];
+      if (v !== undefined && v !== null && v !== '') return v;
+    }
+    return 0;
+  }
+  var wWhole = pick(win && win.w && win.w.whole, win && win.whole, win && win.wWhole, win && win.w_whole, win && win.wWholeIn, win && win.wWholeVal, win && win.wWholeValue, win && win.wWholeField, win && win.wWhole);
+  var wFrac  = pick(win && win.wf, win && win.w && win.w.frac, win && win.fracW, win && win.wFrac, 0);
+  var hWhole = pick(win && win.h && win.h.whole, win && win.hWhole, win && win.h_whole, win && win.hWholeIn, win && win.hWholeVal, win && win.hWholeValue, win && win.hWholeField, win && win.hWhole);
+  var hFrac  = pick(win && win.hf, win && win.h && win.h.frac, win && win.fracH, win && win.hFrac, 0);
+
+  elWWhole.value = String(wWhole);
+  elWFrac.value = String(wFrac);
+  elHWhole.value = String(hWhole);
+  elHFrac.value = String(hFrac);
+  elDir.value = String((win && win.direction) || '');
+  updateDisp();
+}
+
+function beginEditCurrent(index){
+  if(index < 0 || index >= currentWindows.length) return;
+  editState = { scope:'current', index };
+  loadWindowIntoForm(currentWindows[index]);
+  showEditBanner('Current room');
+  // keep quick add visible
+  if(elQuickAdd.style.display==='none') { elQuickAdd.style.display='block'; elStartHint.style.display='none'; }
+  setTimeout(()=>elWWhole.focus(),0);
+}
+
+function beginEditCompleted(roomIndex, windowId){
+  const room = completedRooms[roomIndex];
+  if(!room) return;
+  const win = room.windows.find(w => w.id === windowId);
+  if(!win) return;
+  editState = { scope:'completed', roomIndex, windowId };
+  loadWindowIntoForm(win);
+  showEditBanner(`Room: ${room.name}`);
+  // allow editing even without an active room
+  elQuickAdd.style.display='block';
+  elStartHint.style.display='none';
+  // header text
+  elAddHeader.textContent = 'Edit Window';
+  setTimeout(()=>elWWhole.focus(),0);
+}
+
+function cancelEdit(){
+  editState = null;
+  hideEditBanner();
+  // restore header
+  if(currentRoomName){
+    elAddHeader.textContent = 'Add Windows to '+currentRoomName;
+  } else {
+    elAddHeader.textContent = 'Add Windows';
+    elQuickAdd.style.display='none';
+    elStartHint.style.display='block';
+  }
+  resetMeasures(true);
+  updateCounts();
+}
+
+function startRoom(name){
+  const n=(name||'').trim();
+  if(!n) return;
+  // if you start a room while editing, cancel edit
+  if(editState) cancelEdit();
+  currentRoomName=n;
+  currentWindows=[];
+  elAddHeader.textContent='Add Windows to '+currentRoomName;
+  elQuickAdd.style.display='block';
+  elStartHint.style.display='none';
+  resetMeasures(true);
+  renderCurrent();
+  updateCounts();
+  setTimeout(()=>elWWhole.focus(),0);
+}
+
+function closeRoom(){
+  if(!currentRoomName || currentWindows.length===0) return;
+  if(editState) cancelEdit();
+  if(!usedRoomNames.includes(currentRoomName)) usedRoomNames.unshift(currentRoomName);
+  else usedRoomNames=[currentRoomName,...usedRoomNames.filter(x=>x!==currentRoomName)];
+  completedRooms.unshift({name:currentRoomName,windows:currentWindows.map(w=>({...w,id:id()}))});
+  currentRoomName='';
+  currentWindows=[];
+  elQuickAdd.style.display='none';
+  elStartHint.style.display='block';
+  elRoomName.value='';
+  resetMeasures(true);
+  persist();
+  renderSuggestions();
+  renderRooms();
+  updateCounts();
+  setTimeout(()=>elRoomName.focus(),0);
+}
+
+function clearCurrentRoom(){
+  if(currentWindows.length===0) return;
+  if(!confirm('Clear all windows in the current room?')) return;
+  if(editState && editState.scope==='current') cancelEdit();
+  currentWindows=[];
+  renderCurrent();
+  updateCounts();
+}
+
+function resetMeasures(hard){
+  if(hard){
+    elWWhole.value=''; elWFrac.value='0';
+    elHWhole.value=''; elHFrac.value='0';
+  } else {
+    elWWhole.value=''; elWFrac.value='0';
+    if(!elKeepH.checked){ elHWhole.value=''; elHFrac.value='0'; }
+  }
+  updateDisp();
+}
+
+function buildWindowFromForm(){
+  const wWhole = Number(elWWhole.value||0);
+  const wFrac = Number(elWFrac.value||0);
+  const hWhole = Number(elHWhole.value||0);
+  const hFrac = Number(elHFrac.value||0);
+  const size = fmtSizeFromValues(wWhole,wFrac,hWhole,hFrac);
+  return {
+    size,
+    w:{ whole:wWhole, frac:wFrac },
+    wf:wFrac,
+    h:{ whole:hWhole, frac:hFrac },
+    hf:hFrac,
+    direction: elDir.value
+  };
+}
+
+function saveEditOrAdd(){
+  const dir=elDir.value;
+  const win=buildWindowFromForm();
+  if(!win.size){ (elWWhole.value?elHWhole:elWWhole).focus(); return; }
+  if(!dir){ elDir.focus(); return; }
+
+  if(editState){
+    if(editState.scope==='current'){
+      const idx=editState.index;
+      currentWindows[idx] = { ...currentWindows[idx], ...win, direction:dir };
+      renderCurrent();
+      cancelEdit();
+      updateCounts();
+      setTimeout(()=>elWWhole.focus(),0);
+      return;
+    }
+    if(editState.scope==='completed'){
+      const r=completedRooms[editState.roomIndex];
+      const i=r ? r.windows.findIndex(w=>w.id===editState.windowId) : -1;
+      if(r && i>=0){ r.windows[i] = { ...r.windows[i], ...win, direction:dir }; }
+      persist();
+      renderRooms();
+      cancelEdit();
+      updateCounts();
+      return;
+    }
+  }
+
+  // Add mode requires an active room
+  if(!currentRoomName){
+    alert('Start a room before adding windows.');
+    return;
+  }
+
+  currentWindows.push(win);
+  if(!elKeepDir.checked) elDir.value='';
+  resetMeasures(false);
+  renderCurrent();
+  updateCounts();
+  setTimeout(()=>elWWhole.focus(),0);
+}
+
+function removeCurrent(idx){
+  if(editState && editState.scope==='current' && editState.index===idx) cancelEdit();
+  currentWindows.splice(idx,1);
+  renderCurrent();
+  updateCounts();
+}
+
+function renameRoom(ri){
+  const cur=completedRooms[ri];
+  const n=(prompt('Rename room:',cur.name)||'').trim();
+  if(!n||n===cur.name) return;
+  cur.name=n;
+  if(!usedRoomNames.includes(n)) usedRoomNames.unshift(n);
+  persist();
+  renderSuggestions();
+  renderRooms();
+  updateCounts();
+}
+
+function deleteRoom(ri){
+  if(!confirm('Delete this room and all its windows?')) return;
+  if(editState && editState.scope==='completed' && editState.roomIndex===ri) cancelEdit();
+  completedRooms.splice(ri,1);
+  persist();
+  renderRooms();
+  updateCounts();
+}
+
+function deleteRoomWindow(ri,wid){
+  if(editState && editState.scope==='completed' && editState.roomIndex===ri && editState.windowId===wid) cancelEdit();
+  const r=completedRooms[ri];
+  r.windows=r.windows.filter(w=>w.id!==wid);
+  if(r.windows.length===0) completedRooms.splice(ri,1);
+  persist();
+  renderRooms();
+  updateCounts();
+}
+
+function renderCurrent(){
+  elRoomWinCount.textContent=String(currentWindows.length);
+  elCurrentList.innerHTML='';
+  if(currentWindows.length===0){
+    const d=document.createElement('div');
+    d.className='empty';
+    d.innerHTML='<h3>No windows yet</h3><p>Enter width/height to the nearest 1/16, pick direction, then Add Window.</p>';
+    elCurrentList.appendChild(d);
+    return;
+  }
+  currentWindows.forEach((w,i)=>{
+    const row=document.createElement('div');
+    row.className='item';
+    const isEditing = editState && editState.scope==='current' && editState.index===i;
+    row.innerHTML=`
+      <div style="display:flex;align-items:center;gap:10px;min-width:0">
+        <div class="size">${esc(w.size)}</div>
+        <div class="tag">${esc(w.direction)}</div>
+        ${isEditing ? '<div class="tag" style="background:rgba(13,148,136,.18);color:var(--t2)">EDITING</div>' : ''}
+      </div>
+      <div class="acts">
+        <button class="iconbtn" type="button" aria-label="Edit window">✎</button>
+        <button class="iconbtn d" type="button" aria-label="Delete window">✕</button>
+      </div>
+    `;
+    const btns=row.querySelectorAll('button');
+    btns[0].addEventListener('click',()=>beginEditCurrent(i));
+    btns[1].addEventListener('click',()=>removeCurrent(i));
+    elCurrentList.appendChild(row);
+  });
+}
+
+function renderRooms(){
+  elRooms.innerHTML='';
+  if(completedRooms.length===0){ elEmptyRooms.style.display='block'; return; }
+  elEmptyRooms.style.display='none';
+  completedRooms.forEach((r,ri)=>{
+    const det=document.createElement('details');
+    det.open=ri<1;
+    const sum=document.createElement('summary');
+    sum.innerHTML=`
+      <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+        <div class="rn">${esc(r.name)}</div>
+        <div style="font-size:12px;font-weight:800;color:var(--mut)">${r.windows.length} window${r.windows.length===1?'':'s'}</div>
+      </div>
+      <div class="rmeta">
+        <button type="button" class="btn btns">Rename</button>
+        <button type="button" class="btn btnd">Delete</button>
+      </div>
+    `;
+    const sBtns=sum.querySelectorAll('button');
+    sBtns[0].addEventListener('click',(e)=>{e.preventDefault();e.stopPropagation();renameRoom(ri);});
+    sBtns[1].addEventListener('click',(e)=>{e.preventDefault();e.stopPropagation();deleteRoom(ri);});
+
+    const body=document.createElement('div');
+    body.style.padding='0 16px 16px';
+    const list=document.createElement('div');
+    list.className='list';
+
+    r.windows.forEach((w)=>{
+      const row=document.createElement('div');
+      row.className='item';
+      const isEditing = editState && editState.scope==='completed' && editState.roomIndex===ri && editState.windowId===w.id;
+      row.innerHTML=`
+        <div style="display:flex;align-items:center;gap:10px;min-width:0">
+          <div class="size">${esc(w.size)}</div>
+          <div class="tag">${esc(w.direction)}</div>
+          ${isEditing ? '<div class="tag" style="background:rgba(13,148,136,.18);color:var(--t2)">EDITING</div>' : ''}
+        </div>
+        <div class="acts">
+          <button class="iconbtn" type="button" aria-label="Edit window">✎</button>
+          <button class="iconbtn d" type="button" aria-label="Delete window">✕</button>
+        </div>
+      `;
+      const btns=row.querySelectorAll('button');
+      btns[0].addEventListener('click',()=>beginEditCompleted(ri,w.id));
+      btns[1].addEventListener('click',()=>deleteRoomWindow(ri,w.id));
+      list.appendChild(row);
+    });
+
+    body.appendChild(list);
+    det.appendChild(sum);
+    det.appendChild(body);
+    elRooms.appendChild(det);
+  });
+}
+
+function updateCounts(){
+  const totalCompleted=completedRooms.reduce((s,r)=>s+r.windows.length,0);
+  const total=totalCompleted+currentWindows.length;
+  elTotalBadge.textContent=`${total} window${total===1?'':'s'}`;
+  elRoomCount.textContent=String(completedRooms.length);
+  elExportBtn.disabled=total===0;
+  elCloseRoomBtn.disabled=!(currentRoomName&&currentWindows.length>0);
+  elClearRoomBtn.disabled=!(currentRoomName&&currentWindows.length>0);
+}
+
+function exportCSV(){
+  const rows=[['Room','Size','Direction']];
+  completedRooms.forEach(r=>r.windows.forEach(w=>rows.push([r.name,w.size,w.direction])));
+  if(currentRoomName&&currentWindows.length) currentWindows.forEach(w=>rows.push([currentRoomName,w.size,w.direction]));
+  const csv=rows.map(r=>r.map(c=>`"${String(c).replaceAll('"','""')}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=`window-inventory-${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a);a.click();document.body.removeChild(a);URL.revokeObjectURL(url);
+}
+
+function applyPreset(s){
+  const m=String(s).toLowerCase().split('x');
+  const w=parseInt(m[0],10),h=parseInt(m[1],10);
+  if(Number.isFinite(w)) elWWhole.value=String(w);
+  if(Number.isFinite(h)) elHWhole.value=String(h);
+  elWFrac.value='0'; elHFrac.value='0';
+  updateDisp();
+  setTimeout(()=>elDir.focus(),0);
+}
+
+// events
+elRoomName.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();startRoom(elRoomName.value);}});
+elStartRoomBtn.addEventListener('click',()=>startRoom(elRoomName.value));
+elCloseRoomBtn.addEventListener('click',closeRoom);
+elClearRoomBtn.addEventListener('click',clearCurrentRoom);
+elAddBtn.addEventListener('click',saveEditOrAdd);
+elCancelEditBtn.addEventListener('click',cancelEdit);
+elExportBtn.addEventListener('click',exportCSV);
+[elWWhole,elWFrac,elHWhole,elHFrac].forEach(el=>el.addEventListener('input',updateDisp));
+[elWFrac,elHFrac].forEach(el=>el.addEventListener('change',updateDisp));
+
+// init
+renderSuggestions();renderPills();renderTape(elWTape,'w');renderTape(elHTape,'h');setFrac('w',0);setFrac('h',0);
+renderRooms();renderCurrent();updateCounts();hideEditBanner();
+</script></body></html>
